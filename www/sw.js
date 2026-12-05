@@ -1,9 +1,16 @@
-// 땅따 러시 오프라인 캐시. 게임 파일을 바꾸면 VERSION 숫자를 올려 주세요.
-const VERSION = 'ttangtta-v1';
+// Ttangtta Rush (땅따 러시) 오프라인 캐시. 게임 파일을 바꾸면 VERSION 숫자를 올려 주세요.
+const VERSION = 'ttangtta-v2';
 const FILES = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './js/rules.js',
+  './js/i18n.js',
+  './js/content.js',
+  './js/audio.js',
+  './js/game.js',
+  './fonts/jua-game.woff2',
+  './fonts/gowun-game.woff2',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
