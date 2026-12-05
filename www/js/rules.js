@@ -75,4 +75,23 @@ TT.PERSONAS = {
   trick:  { label:{ko:'장난꾸러기',en:'Trickster'}, aggr:0.45, greed:1.1, maxTrail:18, speed:6.9, wander:0.40, hunt:10 },
   boss:   { label:{ko:'지우개 기사',en:'Eraser Knight'}, aggr:0.65, greed:1.4, maxTrail:22, speed:6.8, wander:0.15, hunt:14 }
 };
+/* 스테이지별 난이도 (원정). n=목표 수치, star3=세 번째 별의 땅 %, speed=상대 속도 배율, aggr=상대 공격성 배율
+ * 목표: 1지역은 확실히 깨고, 그 뒤로는 "아깝게 실패 → 다시 하면 깸" 곡선 */
+TT.STAGE_BALANCE = {
+  '1-1': { n:8,  star3:12, speed:0.85, aggr:1 },
+  '1-2': { n:3,  star3:12, speed:0.90, aggr:1 },
+  '1-3': {       star3:15, speed:0.92, aggr:1 },
+  '2-1': { n:12, star3:16, speed:0.95, aggr:1 },
+  '2-2': { n:1,  star3:14, speed:0.95, aggr:1 },
+  '2-3': {       star3:16, speed:0.97, aggr:1 },
+  '3-1': { n:5,  star3:14, speed:0.97, aggr:1 },
+  '3-2': { n:15, star3:20, speed:1.00, aggr:1 },
+  '3-3': {       star3:20, speed:1.00, aggr:1 },
+  '4-1': { n:90, star3:15, speed:1.00, aggr:1 },
+  '4-2': { n:2,  star3:15, speed:1.02, aggr:1 },
+  '4-3': {       star3:18, speed:1.03, aggr:1 },
+  '5-1': { n:18, star3:24, speed:1.03, aggr:1 },
+  '5-2': { n:2,  star3:22, speed:1.04, aggr:1 },
+  '5-3': {       star3:25, speed:1.05, aggr:1 },
+};
 })();

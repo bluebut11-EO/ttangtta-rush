@@ -4,6 +4,11 @@
 const TT = window.TT, R = TT.RULES, AU = TT.Audio, t = TT.t, L = TT.L, josa = TT.josa;
 const { PALETTE, SKINS, TRAILS, BOT_NAMES, PATS, MISSIONS, REGIONS, STAGES, STORY, CAST, PERSONAS } = TT;
 const W = R.GRID_W, H = R.GRID_H, N = W * H;
+for (const st of STAGES){ // rules.js 의 난이도 수치를 스테이지에 붙임
+  const b = TT.STAGE_BALANCE[st.id] || {};
+  if (b.n != null) st.goal.n = b.n;
+  st.star3 = b.star3 ?? 15; st.speedMul = b.speed ?? 1; st.aggrMul = b.aggr ?? 1;
+}
 const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1]; // right, down, left, up
 
 /* ================= profile (local save) ================= */
@@ -146,6 +151,7 @@ function newMatch(mode, stage){
     const e = makeEnt(g.ents.length + 1, { col:c, pat: c0 ? 'none' : PATS[rnd(4)], name:L(nm), nameKey: s.key || null, persona,
       acc: c0 ? c0.acc : null, rival: !!s.rival, speed: base * (stage ? stage.speedMul : 1) * sm });
     if (!stage && mode === 'play' && !pr) e.speed = base * sm;
+    if (stage) e.ai.aggr = Math.min(1, e.ai.aggr * stage.aggrMul);
     g.ents.push(e); if (s.rival) g.rival = e;
   }
   for (const e of g.ents) spawn(e);
@@ -271,7 +277,7 @@ function capture(e){
 
 function kill(v, killer, reason){
   const g = G; if (!v.alive) return;
-  v.alive = false; v.deathArea = g.counts[v.id];
+  v.alive = false; v.deathArea = g.counts[v.id]; v.deathT = g.time;
   for (const c of v.trailCells) if (g.trail[c] === v.id) g.trail[c] = 0;
   v.trailCells = [];
   for (let i = 0; i < N; i++) if (g.owner[i] === v.id) g.owner[i] = 0;
@@ -386,6 +392,9 @@ function botThink(b){
     const d = bfs(b, isEnemyTrail, ai.hunt - 1);
     if (d >= 0){ ai.mode = 'hunt'; want = d; }
   }
+  if (b.isPlayer && g.gems.length && ai.mode !== 'home' && tl < 10){ // 자동 테스트용 플레이어: 별 조각도 줍기
+    const gi = new Set(g.gems.map(m => m.i)); const d = bfs(b, i => gi.has(i), 12); if (d >= 0) want = d;
+  }
   if (ai.mode === 'home' && !home){ const d = bfs(b, i => g.owner[i] === b.id, 400); if (d >= 0) want = d; }
   if (!safe(b, want)){
     const opts = [turn(want,1), turn(want,-1), (want+2)&3].filter(d => d !== ((b.md+2)&3) || !tl);
@@ -451,7 +460,7 @@ function update(dt){
     if (lt <= R.FINAL_SEC && lt !== g.lastTick && g.player.alive){ g.lastTick = lt; sfx('tick'); }
     if (!g.player.alive){ g.endDelay -= dt; if (g.endDelay <= 0){ endRound('dead'); return; } }
     tutorial(dt);
-    if (g.stage && !g.goalShown && ['area','gems','kills'].includes(g.stage.goal.t) && goalLive(g).met){
+    if (g.stage && !g.goalShown && ['area','gems','kills','survive'].includes(g.stage.goal.t) && goalLive(g).met){
       g.goalShown = true; banner(t('bGoal'), 'sun'); sfx('goal'); burst(g.player.x, g.player.y, '#FFC83D', 24, true);
     }
   } else if (g.time > 100){ newMatch('demo'); return; }
@@ -929,7 +938,7 @@ function standings(g){
 function goalText(st){
   const gl = st.goal;
   return gl.t === 'area' ? t('gArea', gl.n) : gl.t === 'gems' ? t('gGems', gl.n) : gl.t === 'beat' ? t('gBeat', castName(st.rival))
-    : gl.t === 'kills' ? t('gKills', gl.n) : gl.t === 'survive' ? t('gSurvive') : t('gRank', gl.n);
+    : gl.t === 'kills' ? t('gKills', gl.n) : gl.t === 'survive' ? t('gSurvive', gl.n) : t('gRank', gl.n);
 }
 function goalLive(g){
   const st = g.stage, p = g.player, gl = st.goal;
@@ -938,7 +947,7 @@ function goalLive(g){
   if (gl.t === 'kills') return { met: p.kills >= gl.n, txt: t('lKills', Math.min(p.kills, gl.n), gl.n) };
   if (gl.t === 'beat'){ const a = playerArea(g), b = g.rival && g.rival.alive ? g.counts[g.rival.id] : 0, nm = castName(st.rival);
     return { met: a > b, txt: a > b ? t('lAhead', nm) : t('lBehind', nm) }; }
-  if (gl.t === 'survive') return { met: p.alive, txt: t('lSurvive') };
+  if (gl.t === 'survive'){ const sec = Math.floor(p.alive ? g.time : (p.deathT || 0)); return { met: sec >= gl.n, txt: t('lSurvive', gl.n, Math.min(sec, gl.n)) }; }
   const r = standings(g).findIndex(s => s.e === p) + 1;
   return { met: r <= gl.n, txt: t('lRank', gl.n, r) };
 }
@@ -1327,10 +1336,14 @@ function endRound(reason){
     const gl = stage.goal;
     const rivalA = (st.find(s => s.e === g.rival) || { a:0 }).a;
     goalOk = gl.t === 'area' ? g.peak >= gl.n : gl.t === 'gems' ? g.gemsGot >= gl.n : gl.t === 'kills' ? p.kills >= gl.n
-      : gl.t === 'beat' ? area > rivalA : gl.t === 'survive' ? survived : rank <= gl.n;
+      : gl.t === 'beat' ? area > rivalA : gl.t === 'survive' ? (survived ? g.time : p.deathT) >= gl.n : rank <= gl.n;
     const s2 = survived, s3 = g.peak >= stage.star3;
     checks = [[goalOk, goalText(stage)], [s2, t('sSurvive')], [s3, t('sArea', stage.star3)]];
     stars = goalOk ? 1 + (s2 ? 1 : 0) + (s3 ? 1 : 0) : 0;
+    // 목표까지 얼마나 왔는지 (0~1). 실패 화면에서 "조금만 더!"를 보여 주는 데 씀
+    const prog = goalOk ? 1 : gl.t === 'area' ? g.peak / gl.n : gl.t === 'gems' ? g.gemsGot / gl.n : gl.t === 'kills' ? p.kills / gl.n
+      : gl.t === 'beat' ? (rivalA ? area / rivalA : 0) : gl.t === 'survive' ? (survived ? g.time : p.deathT) / gl.n : gl.n / rank;
+    g.result = { goalOk, prog: Math.min(1, prog), stars, rivalA, area, rank };
     const prev = starsOf(stage);
     if (stars > prev){ add(t('rwStars', stars - prev), (stars - prev) * RW.NEW_STAR); P.camp.stars[stage.id] = stars; }
     if (stage.id === STAGES[STAGES.length-1].id && goalOk) P.camp.done = true;
@@ -1379,6 +1392,17 @@ function endRound(reason){
     $('rStageId').textContent = stage.id; $('rStageName').textContent = L(stage.name);
     const si = [...$('rStars').children]; si.forEach(i => i.classList.remove('on'));
     for (let i = 0; i < stars; i++) resultTOs.push(setTimeout(() => { si[i].classList.add('on'); sfx('star'); }, 500 + i * 380));
+    const res = g.result, nm = $('rNear');
+    nm.hidden = goalOk;
+    if (!goalOk){
+      const gl2 = stage.goal, pc = Math.floor(res.prog * 100);
+      const more = gl2.t === 'area' ? t('nArea', Math.max(.1, gl2.n - g.peak).toFixed(1))
+        : gl2.t === 'gems' ? t('nCount', gl2.n - g.gemsGot) : gl2.t === 'kills' ? t('nCount', gl2.n - p.kills)
+        : gl2.t === 'beat' ? t('nBeat', castName(stage.rival), Math.max(.1, (res.rivalA - area) / N * 100).toFixed(1))
+        : gl2.t === 'survive' ? t('nSec', Math.max(1, Math.ceil(gl2.n - p.deathT))) : t('nRank', rank - gl2.n);
+      nm.innerHTML = `<b>${t('nPct', pc)}</b><span>${more}</span><div class="nbar"><i style="width:0%"></i></div>`;
+      resultTOs.push(setTimeout(() => { const bi = nm.querySelector('.nbar i'); if (bi) bi.style.width = pc + '%'; }, 200));
+    }
     $('rChecks').innerHTML = checks.map(([ok, s]) => `<div class="chk${ok ? ' ok' : ''}"><span class="s">${ok ? '★' : '☆'}</span>${s}</div>`).join('');
     const gl = stage.goal.t;
     $('rHint').textContent = goalOk ? '' : (dr === 'own' && reason === 'dead') ? t('hOwn')

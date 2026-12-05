@@ -246,6 +246,11 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .bigstars i{font-style:normal;color:#D5DCE3;transition:transform .3s}
 .bigstars i.on{color:var(--sun);text-shadow:0 3px 0 var(--sun-dark);animation:starIn .5s cubic-bezier(.2,1.8,.4,1)}
 @keyframes starIn{from{transform:scale(.2) rotate(-40deg)}}
+.near{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:#FFF6DA;border:2px solid var(--sun);border-radius:16px;padding:12px 12px 14px}
+.near b{font-family:var(--f-display);font-weight:400;font-size:30px;line-height:1.1;color:#8a5a00}
+.near span{font-family:var(--f-display);font-size:20px;color:var(--ink)}
+.near .nbar{width:100%;height:14px;border-radius:99px;background:#F1E3B8;overflow:hidden}
+.near .nbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sun),#FF8A1F);transition:width 1s cubic-bezier(.2,.8,.2,1)}
 .hint{font-size:14px;line-height:1.5;background:#EEF3FF;border-radius:12px;padding:8px 10px;color:#22327A}
 .hint:empty{display:none}
 
@@ -462,6 +467,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
       </div>
       <div class="card" id="rStage" hidden>
         <div class="stagehead"><span id="rStageId">1-1</span><b id="rStageName" style="font-weight:400"></b></div>
+        <div class="near" id="rNear" hidden></div>
         <div class="bigstars" id="rStars"><i>★</i><i>★</i><i>★</i></div>
         <div class="checks" id="rChecks"></div>
         <div class="hint" id="rHint"></div>

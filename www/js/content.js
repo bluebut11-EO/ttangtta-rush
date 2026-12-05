@@ -71,7 +71,7 @@ TT.REGIONS = [
     name:{ ko:'모래 언덕', en:'Sand Dunes' },
     blurb:{ ko:'바위가 길을 막는 사막. 바위를 돌아서 가요.', en:'Rocks block the way. Go around them.' },
     sky:['#FBE3B0','#EDB66C'], floor:'#FFF8EB', grid:'#F2E4C8', grid2:'#E2C99C', edge:'#6B4A1F', block:'rock' },
-  { id:'ice',     icon:'❄️', music:'ice', speedMul:1.12,
+  { id:'ice',     icon:'❄️', music:'ice',
     name:{ ko:'얼음 호수', en:'Ice Lake' },
     blurb:{ ko:'미끄러워서 모두 빨라져요. 얼음 구멍은 못 지나가요.', en:"It's slippery, so everyone moves faster. You can't cross the ice holes." },
     sky:['#D8F3FF','#93D3F2'], floor:'#F7FCFF', grid:'#DDEFF8', grid2:'#BEDDEE', edge:'#28536B', block:'hole' },
@@ -100,28 +100,29 @@ TT.CAST = {
  * goal.t: area(한 번이라도 땅 n%) | gems(별 조각 n개) | beat(끝났을 때 라이벌보다 넓게)
  *         kills(상대 선 n번 끊기) | survive(끝까지 살아남기) | rank(n위 안에 들기)
  * 별 3개: ★ 목표 달성, ★ 끝까지 살아남기(또는 완전 정복), ★ 땅 star3% 이상
+ * 목표 수치(n), star3, 상대 속도/공격성은 rules.js 의 STAGE_BALANCE 에 있음
  */
 const S = (id, region, ko, en, o) => Object.assign({ id, region, name:{ ko, en } }, o);
 TT.STAGES = [
-  S('1-1', 0, '첫 선 긋기', 'First Lines',        { goal:{t:'area', n:8},  star3:12, bots:['calm','calm','calm'], speedMul:0.85, tutorial:true }),
-  S('1-2', 0, '별 조각 줍기', 'Star Shards',       { goal:{t:'gems', n:3},  star3:12, bots:['calm','calm','normal'], rival:'보리', speedMul:0.9, gems:true }),
-  S('1-3', 0, '보리와 한판', 'Face-off: Bori',     { goal:{t:'beat'},       star3:15, bots:['calm','normal','normal'], rival:'보리', speedMul:0.92 }),
+  S('1-1', 0, '첫 선 긋기', 'First Lines',        { goal:{t:'area'}, bots:['calm','calm','calm'], tutorial:true }),
+  S('1-2', 0, '별 조각 줍기', 'Star Shards',       { goal:{t:'gems'}, bots:['calm','calm','normal'], rival:'보리', gems:true }),
+  S('1-3', 0, '보리와 한판', 'Face-off: Bori',     { goal:{t:'beat'}, bots:['calm','normal','normal'], rival:'보리' }),
 
-  S('2-1', 1, '바위 사이로', 'Between the Rocks',  { goal:{t:'area', n:12}, star3:16, bots:['normal','calm','normal','calm'], speedMul:0.95 }),
-  S('2-2', 1, '선 끊기 연습', 'Line-Cut Practice', { goal:{t:'kills', n:1}, star3:14, bots:['greedy','greedy','calm','normal'], rival:'탱자', speedMul:0.95 }),
-  S('2-3', 1, '탱자와 한판', 'Face-off: Tangja',   { goal:{t:'beat'},       star3:16, bots:['normal','normal','calm','hunter'], rival:'탱자', speedMul:0.97 }),
+  S('2-1', 1, '바위 사이로', 'Between the Rocks',  { goal:{t:'area'}, bots:['normal','calm','normal','calm'] }),
+  S('2-2', 1, '선 끊기 연습', 'Line-Cut Practice', { goal:{t:'kills'}, bots:['greedy','greedy','calm','normal'], rival:'탱자' }),
+  S('2-3', 1, '탱자와 한판', 'Face-off: Tangja',   { goal:{t:'beat'}, bots:['normal','normal','calm','hunter'], rival:'탱자' }),
 
-  S('3-1', 2, '미끄러운 얼음', 'Slippery Ice',     { goal:{t:'gems', n:5},  star3:14, bots:['normal','calm','normal','greedy'], speedMul:0.97, gems:true }),
-  S('3-2', 2, '크게 그리기', 'Think Big',          { goal:{t:'area', n:15}, star3:20, bots:['normal','normal','hunter','calm'], rival:'솜이', speedMul:1 }),
-  S('3-3', 2, '솜이와 한판', 'Face-off: Somi',     { goal:{t:'beat'},       star3:20, bots:['normal','hunter','normal','greedy'], rival:'솜이', speedMul:1 }),
+  S('3-1', 2, '미끄러운 얼음', 'Slippery Ice',     { goal:{t:'gems'}, bots:['normal','calm','normal','greedy'], gems:true }),
+  S('3-2', 2, '크게 그리기', 'Think Big',          { goal:{t:'area'}, bots:['normal','normal','hunter','calm'], rival:'솜이' }),
+  S('3-3', 2, '솜이와 한판', 'Face-off: Somi',     { goal:{t:'beat'}, bots:['normal','hunter','normal','greedy'], rival:'솜이' }),
 
-  S('4-1', 3, '끝까지 버티기', 'Hold On',          { goal:{t:'survive'},    star3:15, bots:['hunter','normal','trick','normal','normal'], speedMul:1 }),
-  S('4-2', 3, '장난꾸러기 잡기', 'Catch the Prankster', { goal:{t:'kills', n:2}, star3:15, bots:['trick','normal','hunter','greedy'], rival:'깨비', speedMul:1.02 }),
-  S('4-3', 3, '깨비와 한판', 'Face-off: Kkaebi',   { goal:{t:'beat'},       star3:18, bots:['trick','hunter','normal','normal'], rival:'깨비', speedMul:1.03 }),
+  S('4-1', 3, '끝까지 버티기', 'Hold On',          { goal:{t:'survive'}, bots:['hunter','normal','trick','normal','normal'] }),
+  S('4-2', 3, '장난꾸러기 잡기', 'Catch the Prankster', { goal:{t:'kills'}, bots:['trick','normal','hunter','greedy'], rival:'깨비' }),
+  S('4-3', 3, '깨비와 한판', 'Face-off: Kkaebi',   { goal:{t:'beat'}, bots:['trick','hunter','normal','normal'], rival:'깨비' }),
 
-  S('5-1', 4, '구름 위 지도', 'Map Above the Clouds', { goal:{t:'area', n:18}, star3:24, bots:['normal','hunter','greedy','trick'], rival:'지우', speedMul:1.03, gems:true }),
-  S('5-2', 4, '둘 중 하나', 'Top Two',             { goal:{t:'rank', n:2},  star3:22, bots:['hunter','normal','trick','greedy'], rival:'지우', speedMul:1.04 }),
-  S('5-3', 4, '지우와 마지막 한판', 'Final Face-off: Jiu', { goal:{t:'beat'}, star3:25, bots:[], cast:['보리','탱자','솜이','깨비'], rival:'지우', speedMul:1.05 }),
+  S('5-1', 4, '구름 위 지도', 'Map Above the Clouds', { goal:{t:'area'}, bots:['normal','hunter','greedy','trick'], rival:'지우', gems:true }),
+  S('5-2', 4, '둘 중 하나', 'Top Two',             { goal:{t:'rank'}, bots:['hunter','normal','trick','greedy'], rival:'지우' }),
+  S('5-3', 4, '지우와 마지막 한판', 'Final Face-off: Jiu', { goal:{t:'beat'}, bots:[], cast:['보리','탱자','솜이','깨비'], rival:'지우' }),
 ];
 
 /* ---------- 원정: 이야기 ----------
