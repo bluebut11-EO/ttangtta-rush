@@ -79,13 +79,13 @@ TT.PERSONAS = {
  * 목표: 1지역은 확실히 깨고, 그 뒤로는 "아깝게 실패 → 다시 하면 깸" 곡선 */
 TT.STAGE_BALANCE = {
   '1-1': { n:8,  star3:12, speed:0.80, aggr:0.3 },
-  '1-2': { n:2,  star3:12, speed:0.82, aggr:0.3 },
+  '1-2': { n:2,  star3:12, speed:0.78, aggr:0.2 },
   '1-3': {       star3:15, speed:0.86, aggr:0.4 },
   '2-1': { n:9,  star3:16, speed:0.95, aggr:0.5 },
   '2-2': { n:1,  star3:14, speed:0.95, aggr:0.6 },
   '2-3': {       star3:16, speed:0.97, aggr:1 },
   '3-1': { n:3,  star3:14, speed:0.95, aggr:0.5 },
-  '3-2': { n:12, star3:18, speed:1.00, aggr:0.7 },
+  '3-2': { n:10, star3:18, speed:0.96, aggr:0.45 },
   '3-3': {       star3:20, speed:1.05, aggr:1.2 },
   '4-1': { n:50, star3:15, speed:0.98, aggr:0.4 },
   '4-2': { n:1,  star3:15, speed:1.02, aggr:0.7 },
