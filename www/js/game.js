@@ -876,7 +876,7 @@ function drawHeads(g, ox, oy, Z, T){
     // 이름표
     const fs = Math.max(11, Z*.5);
     ctx.font = fs + 'px Jua, system-ui, sans-serif';
-    const tw = ctx.measureText(e.name).width + fs*.8, ty = hy - s*.95;
+    const tw = ctx.measureText(e.name).width + fs*.8, ty = hy - s*(e.acc ? 1.12 : .95);
     rrp(ctx, hx - tw/2, ty - fs*.62, tw, fs*1.24, fs*.6);
     ctx.fillStyle = e.isPlayer ? '#2547D0' : e.rival ? '#FFC83D' : 'rgba(255,255,255,.9)'; ctx.fill();
     ctx.fillStyle = e.isPlayer ? '#fff' : '#1D2738'; ctx.fillText(e.name, hx, ty + fs*.06);

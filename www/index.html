@@ -132,6 +132,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .sbtn b{font-family:var(--f-display);font-weight:400;font-size:17px}
 .sbtn span{font-size:11px;line-height:1.2;text-align:center;min-height:2.4em;display:grid;place-items:center}
 .sbtn .st{font-size:14px;letter-spacing:1px;color:#D0D7DF}
+.sbtn .st span{display:inline;min-height:0}
 .sbtn .st .on{color:var(--sun-dark)}
 .sbtn.next{outline:3px solid var(--sun);outline-offset:1px;animation:glow 1.6s ease-in-out infinite}
 @keyframes glow{50%{outline-color:#fff}}
@@ -154,9 +155,11 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 
 /* ---------- story ---------- */
 #story{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding-bottom:max(24px,calc(var(--sab) + 14px))}
-#story .skip{position:absolute;top:max(14px,calc(var(--sat) + 8px));right:max(14px,var(--sar));background:rgba(255,255,255,.85);border-radius:999px;
+#story .skip{position:absolute!important;top:max(14px,calc(var(--sat) + 8px));right:max(14px,var(--sar));background:rgba(255,255,255,.85);border-radius:999px;
   padding:7px 14px;font-family:var(--f-display);font-size:15px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
-#story .por{align-self:center;width:min(48vw,220px);height:min(48vw,220px);flex:0 0 auto}
+#story .por{align-self:center;width:min(66vw,300px);height:min(66vw,300px);flex:0 0 auto;margin-top:auto}
+#story .sky{position:absolute;inset:auto 0 0 0;height:46%;pointer-events:none;background:radial-gradient(ellipse 80% 60% at 30% 100%,rgba(255,255,255,.38) 0 60%,transparent 61%),radial-gradient(ellipse 70% 50% at 85% 100%,rgba(255,255,255,.25) 0 60%,transparent 61%)}
+#story>*:not(.sky){position:relative}
 #story .por.pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
 #story .talk{max-width:520px;width:100%;margin:0 auto;background:#fff;border-radius:20px;border:2px solid rgba(0,0,0,.1);box-shadow:0 6px 0 rgba(0,0,0,.15);
   padding:14px 18px 18px;position:relative;min-height:112px;box-sizing:border-box}
@@ -370,6 +373,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 
   <!-- STORY -->
   <section class="screen" id="story" hidden>
+    <div class="sky"></div>
     <button class="skip" id="storySkip" data-i18n="skip"></button>
     <canvas class="por" id="sPor" width="440" height="440"></canvas>
     <div class="dots" id="sDots"></div>
