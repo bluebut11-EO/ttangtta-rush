@@ -262,7 +262,7 @@ function capture(e){
   if (e.combo >= 2) floatText(e.x+.5, e.y-1.6, t('fCombo', e.combo), '#C98F0C', true, .25);
   if (huge) banner(t('bHuge'), 'sun'); else if (big) floatText(e.x+.5, e.y-2.6, t('bBig'), '#E5394F', true, .1);
   burst(e.x, e.y, e.col.c, Math.min(40, 10 + Math.floor(gained/5)), true);
-  ring(e.x + .5, e.y + .5, e.col.c, Math.min(14, 3 + Math.sqrt(gained) * .8));
+  ring(e.x + .5, e.y + .5, e.col.c, Math.min(14, 1.5 + Math.sqrt(gained) * .45));
   sfx('cap', 1 + pct);
   if (big){ g.shake = Math.max(g.shake, huge ? 9 : 5); g.kick = huge ? .08 : .045; buzz(huge ? 40 : 20); AU.accent(huge ? 2 : 1); }
   if (g.counts[id] / N >= R.CONQUER_RATIO) g.conquer = true;
