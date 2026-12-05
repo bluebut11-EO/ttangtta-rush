@@ -15,7 +15,7 @@ const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1]; // right, down, left, up
 const KEY = 'ttangtta-rush-v1'; // 키는 그대로 두고 새 항목만 추가 (이전 저장 데이터 호환)
 const DEF = { coins:0, xp:0, level:1, skin:0, owned:[0], best:0, games:0, kills:0, wins:0,
   streak:0, lastDay:'', daily:null, sound:true, tutorial:0,
-  ver:2, lang:'en', musicVol:0.7, sfxVol:0.8, vibe:true, trail:'basic', gemsTotal:0,
+  ver:2, lang:'en', musicVol:0.7, sfxVol:0.8, vibe:true, trail:'basic', gemsTotal:0, introSeen:false,
   camp:{ stars:{}, seen:{}, done:false } };
 let P = load();
 function load(){
@@ -1006,6 +1006,7 @@ const KEYMAP = { ArrowRight:0, KeyD:0, ArrowDown:1, KeyS:1, ArrowLeft:2, KeyA:2,
 window.addEventListener('keydown', ev => {
   unlockAudio();
   if (screen === 'story' && (ev.code === 'Space' || ev.code === 'Enter')){ storyTap(); ev.preventDefault(); return; }
+  if (screen === 'intro' && (ev.code === 'Space' || ev.code === 'Enter')){ TT.Intro.next(); ev.preventDefault(); return; }
   if (ev.code in KEYMAP && G && G.mode === 'play' && screen === null){ queueDir(KEYMAP[ev.code]); ev.preventDefault(); return; }
   if (ev.code === 'Space' && G && G.mode === 'play' && !G.over && (screen === null || screen === 'pause')){ togglePause(); ev.preventDefault(); return; }
   if (ev.code === 'Escape'){ if (screen !== 'title') handleBack(); ev.preventDefault(); return; }
@@ -1032,7 +1033,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ================= screens ================= */
-const SCREENS = ['title', 'map', 'brief', 'story', 'howto', 'settings', 'pause', 'results'];
+const SCREENS = ['intro', 'title', 'map', 'brief', 'story', 'howto', 'settings', 'pause', 'results'];
 let screen = 'title', setReturn = 'title';
 function show(name){
   for (const s of SCREENS){ const el = $(s); el.hidden = s !== name; if (s === name){ el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); el.scrollTop = 0; } }
@@ -1054,6 +1055,7 @@ function handleBack(){
   else if (screen === 'pause'){ togglePause(); }
   else if (screen === 'settings'){ closeSettings(); }
   else if (screen === 'story'){ storyEnd(); }
+  else if (screen === 'intro'){ TT.Intro.skip(); }
   else if (screen === 'brief'){ openMap(); }
   else if (screen === 'map' || screen === 'howto'){ goHome(); }
   else if (screen === 'results'){ $('homeBtn').click(); }
@@ -1151,6 +1153,11 @@ function goHome(){
   stopCount();
   newMatch('demo'); buyArm = -1;
   renderTitle(); show('title'); setScene('title');
+}
+/* 게임 소개: 처음 한 번 자동, 이후 시작 화면의 '게임 소개'로 다시 보기 */
+function openIntro(){
+  stopCount(); show('intro'); setScene('story');
+  TT.Intro.play(() => { P.introSeen = true; save(); goHome(); });
 }
 function startFree(){
   unlockAudio(); stopCount();
@@ -1456,6 +1463,9 @@ $('campBtn').onclick = () => {
   else openMap();
 };
 $('playBtn').onclick = () => { sfx('ui'); startFree(); };
+$('introBtn').onclick = () => { sfx('ui'); openIntro(); };
+$('intro').onclick = () => { if (TT.Intro.running){ sfx('ui'); TT.Intro.next(); } };
+$('introSkip').onclick = ev => { ev.stopPropagation(); sfx('ui'); TT.Intro.skip(); };
 $('againBtn').onclick = () => { sfx('ui'); resultNext && resultNext(); };
 $('homeBtn').onclick = () => { sfx('ui'); if (G && G.stage) openMap(); else goHome(); };
 $('howBtn').onclick = () => { sfx('ui'); show('howto'); };
@@ -1489,12 +1499,13 @@ window.__ttang = {
   start: startFree, home: goHome, stage: k => startStage(k), map: openMap, brief: openBrief, stages: STAGES,
   sim(seconds, dt = 1/60){ for (let s = 0; s < seconds && !G.over; s += dt){ update(dt); camera(dt); } render(); hud(1); },
   queue: queueDir, back: handleBack, audio: () => AU._debug(),
-  autopilot(on){ if (G) G.autopilot = !!on; }
+  autopilot(on){ if (G) G.autopilot = !!on; }, intro: () => TT.Intro, openIntro: () => openIntro()
 };
 
 resize();
 applyLang(); applyAudio();
 goHome();
+if (!P.introSeen) openIntro();
 requestAnimationFrame(frame);
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
