@@ -101,7 +101,7 @@ function draw(){
   if (sc === 0){ drawDedication(a); return; }
   /* 판 그림자 */
   cx.fillStyle = 'rgba(29,39,56,.10)'; rr(ox - cs * .2, oy - cs * .1, cs * COLS + cs * .4, cs * ROWS + cs * .5, cs * .4); cx.fill();
-  const erX = sc === 2 ? -1.5 + ease(a / 3.6) * (COLS + 3) : 0;
+  const erX = sc === 2 ? -1.5 + ease(a / 4.6) * (COLS + 3) : 0;
   const p1 = clamp((a - .6) * 3.2, 0, PATH1.length - 1), filled1 = sc === 3 ? p1 >= PATH1.length - 1 : sc === 4;
   const t1 = sc === 3 ? Math.max(0, a - .6 - (PATH1.length - 1) / 3.2) : 99;
   const p2 = sc === 4 ? clamp((a - .4) * 3.6, 0, PATH2.length - 1) : 0, done2 = sc === 4 && p2 >= PATH2.length - 1;
