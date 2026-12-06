@@ -1,5 +1,5 @@
 // Ttangtta Rush (땅따 러시) 오프라인 캐시. 게임 파일을 바꾸면 VERSION 숫자를 올려 주세요.
-const VERSION = 'ttangtta-v3';
+const VERSION = 'ttangtta-v4';
 const FILES = [
   './',
   './index.html',
@@ -14,7 +14,19 @@ const FILES = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './art/cast/bori.webp',
+  './art/cast/jiu.webp',
+  './art/cast/kkaebi.webp',
+  './art/cast/me.webp',
+  './art/cast/mukseon.webp',
+  './art/cast/somi.webp',
+  './art/cast/tangja.webp',
+  './art/region/desert.webp',
+  './art/region/field.webp',
+  './art/region/ice.webp',
+  './art/region/sky.webp',
+  './art/region/volcano.webp'
 ];
 
 self.addEventListener('install', event => {

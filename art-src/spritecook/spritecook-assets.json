@@ -1,0 +1,8 @@
+{
+  "note": "SpriteCook source sheets for Ttangtta Rush (model gemini-nano-banana-2.1, detailed). www/art/cast and www/art/region were cut from these sheets and resized to webp.",
+  "sheets": {
+    "cast.png": "071eb556-3385-4c4c-9aba-48d3aafc9f93",
+    "islands.png": "35c32b98-f1f5-4d85-958b-e69f7b7fc990"
+  },
+  "order": { "cast.png": ["mukseon", "bori", "tangja", "somi", "kkaebi", "jiu", "me"], "islands.png": ["field", "desert", "ice", "volcano", "sky"] }
+}

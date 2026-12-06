@@ -1177,9 +1177,34 @@ function togglePause(){
 }
 
 /* ---------- campaign screens ---------- */
+/* SpriteCook 그림: 등장인물 초상화와 지역 섬. 그림이 아직 없으면 예전 코드 그림을 씀 */
+const CAST_ART = { '먹선':'mukseon', '보리':'bori', '탱자':'tangja', '솜이':'somi', '깨비':'kkaebi', '지우':'jiu', '나':'me' };
+const ARTS = {};
+function artImg(path, onload){
+  let im = ARTS[path];
+  if (!im){ im = ARTS[path] = new Image(); im.decoding = 'async'; im.src = 'art/' + path + '.webp'; im._wait = []; im.onload = () => { const w = im._wait; im._wait = []; w.forEach(f => f()); }; }
+  if (im.complete && im.naturalWidth) return im;
+  if (onload) im._wait.push(onload);
+  return null;
+}
+Object.values(CAST_ART).forEach(k => artImg('cast/' + k));
+REGIONS.forEach(r => artImg('region/' + r.id));
+function regionIcon(reg, cls){ return `<img class="${cls || 'risl'}" src="art/region/${reg.id}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${reg.icon}'))">`; }
 function portrait(canvas, who, opt){
   const c = canvas.getContext('2d'), S = canvas.width;
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, S, S);
+  // 그림 초상화 ('나'는 기본 민트 스킨일 때만: 다른 스킨은 색이 달라서 코드 그림)
+  const ak = who && CAST_ART[who] && !(who === '나' && (SKINS[P.skin] || SKINS[0]).col !== 0) ? CAST_ART[who] : null;
+  if (ak){
+    const im = artImg('cast/' + ak, () => { if (canvas._who === who) portrait(canvas, who, opt); });
+    canvas._who = who;
+    if (im){
+      const a = im.naturalWidth / im.naturalHeight, h = S * .86 / Math.max(1, a), w = h * a;
+      c.fillStyle = 'rgba(0,0,0,.12)'; c.beginPath(); c.ellipse(S/2, S*.92, w*.36, S*.05, 0, 0, 7); c.fill();
+      c.drawImage(im, S/2 - w/2, S*.94 - h, w, h);
+      return;
+    }
+  }
   const s = S * .5, cx = S/2, cy = S * .56;
   c.fillStyle = 'rgba(0,0,0,.12)'; c.beginPath(); c.ellipse(cx, cy + s*.62, s*.55, s*.14, 0, 0, 7); c.fill();
   if (!who){ // 해설: 지도 두루마리
@@ -1211,7 +1236,7 @@ function openMap(){
     const card = document.createElement('div'); card.className = 'region' + (open ? '' : ' locked');
     regionStyle(card, reg);
     const rivalKey = sts.map(o => o.s.rival).filter(Boolean).pop();
-    card.innerHTML = `<div class="rh"><span class="ri">${reg.icon}</span><div><div class="rn">${ri+1}. ${L(reg.name)}</div><div class="rb">${open ? L(reg.blurb) : t('lockedRegion')}</div></div><canvas width="112" height="112"></canvas></div><div class="stagebtns"></div>`;
+    card.innerHTML = `<div class="rh"><span class="ri">${regionIcon(reg)}</span><div><div class="rn">${ri+1}. ${L(reg.name)}</div><div class="rb">${open ? L(reg.blurb) : t('lockedRegion')}</div></div><canvas width="112" height="112"></canvas></div><div class="stagebtns"></div>`;
     if (rivalKey) portrait(card.querySelector('canvas'), rivalKey); else card.querySelector('canvas').remove();
     const sb = card.querySelector('.stagebtns');
     for (const { s, k } of sts){
@@ -1229,7 +1254,7 @@ function openMap(){
 let briefK = 0;
 function openBrief(k){
   briefK = k; const st = STAGES[k], reg = REGIONS[st.region];
-  $('bRegion').textContent = reg.icon + ' ' + L(reg.name);
+  $('bRegion').innerHTML = regionIcon(reg, 'risl sm') + ' ' + L(reg.name);
   regionStyle($('bTop'), reg);
   $('bId').textContent = st.id; $('bName').textContent = L(st.name);
   portrait($('bPor'), st.rival || '먹선');

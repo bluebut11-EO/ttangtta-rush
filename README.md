@@ -55,11 +55,13 @@ npm run ios:add && npm run ios:open   # Mac 에서만
 - **로블록스 이식용:** 규칙·밸런스 숫자는 `www/js/rules.js` 한 파일에 모았습니다.
 - **2차:** 처음 실행 때 게임 소개(헌정 한 줄 + 지워진 지도 이야기 + 하는 법, 약 30초, 건너뛰기 / 시작 화면 '게임 소개'로 다시 보기), 스테이지 난이도를 `rules.js`의 `STAGE_BALANCE` 표로 조정(1지역은 쉽게, 이후는 아슬아슬하게), 실패 화면에 "목표 92% 달성! 땅 2%만 더!" 표시.
 - 기존 저장 데이터(코인, 레벨, 스킨 등)는 그대로 이어집니다.
+- **그림(SpriteCook):** 이야기·출발 화면·지도 카드의 등장인물 7명(먹선 할머니, 보리, 탱자, 솜이, 깨비, 지우, 나)을 게임 캐릭터와 같은 네모 말랑이 모양의 그림으로, 지역 아이콘을 지역별 섬 그림 5개로 바꿨어요(`www/art/`, 원본은 `art-src/spritecook/`). '나'는 기본 민트 스킨일 때만 그림이 나오고, 다른 스킨은 색이 맞도록 예전 코드 그림을 씁니다. 판 위의 캐릭터와 스킨 색은 그대로예요.
 
 ## 폴더 구성
 
 ```
-www/                    게임 (index.html + js/ 스크립트 + fonts/ 글꼴 + 아이콘, 오프라인 설치 설정)
+www/                    게임 (index.html + js/ 스크립트 + fonts/ 글꼴 + art/ 그림 + 아이콘, 오프라인 설치 설정)
+art-src/spritecook/     SpriteCook 원본 그림판
 install-linux.sh        Linux Mint 설치
 uninstall-linux.sh      제거
 capacitor.config.json   앱 이름, 앱 ID
