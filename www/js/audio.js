@@ -100,6 +100,7 @@ function build(){
   sfxWet = ctx.createGain(); sfxWet.gain.value = .18; sfxWet.connect(conv);
   noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
   const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  if (window.BGM) BGM.init(ctx, musicTone, BGM_FILES, 'media/music/');
   return true;
 }
 function impulse(sec, decay){
@@ -214,11 +215,32 @@ function blip(t, m, dur, v, dest){
 /* ---------- 스케줄러 ---------- */
 let th = null, pending = null, step = 0, bar = 0, nextT = 0, timer = null;
 let intensity = 1, accentQ = 0;
-function stepDur(){ return 60 / (th.bpm * (intensity >= 3 ? 1.15 : intensity >= 2 ? 1.08 : 1)) / 4; }
+/* 오케스트라 녹음 (js/bgm.js): 파일 이름 -> 반복 길이(초). 스테이지는 남은 30초용 빠른 버전(_hurry)도 있음.
+   녹음이 나오는 동안 코드 음악은 박자만 세고(큰 땅 강조음이 화음에 맞도록) 소리는 내지 않는다.
+   파일이 아직 없거나 못 받으면 코드 음악이 그대로 나온다. */
+const BGM_FILES = {};
+const HURRY = { field:1, desert:1, ice:1, volcano:1, sky:1 };
+let fileOn = false, fileName = null;
+function themeId(){ return th ? Object.keys(THEMES).find(k => THEMES[k] === th) : ''; }
+function syncFile(t){
+  if (!window.BGM) return;
+  const id = themeId(), name = id + (intensity >= 2 && HURRY[id] ? '_hurry' : '');
+  if (name === fileName) return;
+  fileName = name;
+  if (!BGM.has(name)){ fileOn = false; BGM.stop(.6); return; }
+  if (HURRY[id]) BGM.prefetch([id + '_hurry']);
+  if (!BGM.bufs[name]) fileOn = false; // not downloaded yet: the code music fills in until it is
+  BGM.play(name, { when: t - (bar % 16) * stepDur() * 16, fadeIn: .5, fadeOut: .6,
+    onStart: () => { if (fileName === name) fileOn = true; },
+    onFail: () => { if (fileName === name) fileOn = false; } });
+}
+function stepDur(){ return 60 / (th.bpm * (intensity >= 3 && !fileOn ? 1.15 : intensity >= 2 ? 1.08 : 1)) / 4; }
 
 function scheduleStep(t){
   const s = step % 16, kit = th.kit ? KITS[th.kit] : null, I = intensity;
   const deg = th.prog[bar % 4], sec = Math.floor(bar / 4) % 4;
+  if (s === 0) syncFile(t);
+  if (!fileOn){
   // 화음 (마디 시작)
   if (s === 0){
     const d = stepDur() * 16;
@@ -256,6 +278,7 @@ function scheduleStep(t){
       blip(t, m, stepDur() * .8, I >= 2 ? .045 : .03);
     }
   }
+  }
   // 큰 땅 강조 (8분음표 박자에 맞춤)
   if (accentQ && s % 2 === 0){
     const lvl = accentQ; accentQ = 0;
@@ -273,6 +296,7 @@ function tick(){
   const now = ctx.currentTime;
   if (pending !== null && (!th || step % 4 === 0)){
     th = pending ? THEMES[pending] : null; pending = null; step = 0; bar = 0;
+    if (!th && window.BGM){ BGM.stop(.6); fileName = null; fileOn = false; }
     nextT = Math.max(nextT, now + .06);
   }
   if (!th) return;
