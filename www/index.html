@@ -196,7 +196,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 #hud .left{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 #hud .lrow{display:flex;gap:8px;align-items:center}
-#pauseBtn{pointer-events:auto}
+#pauseBtn{pointer-events:auto;width:auto;padding:0 12px 0 8px;gap:4px;display:flex;align-items:center;font-family:var(--f-display);font-size:17px;color:#1D2738}
+#pause .note{font-size:15px;opacity:.75;text-align:center;margin:-4px 8px 4px;line-height:1.4}
 #timer{font-family:var(--f-display);font-size:20px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 10px 4px;box-shadow:0 3px 0 var(--line);min-width:64px;text-align:center;transition:color .3s,border-color .3s}
 #timer.hurry{color:var(--red);border-color:#F3A9B4}
 #timer.final{animation:pulse .5s ease-in-out infinite alternate}
@@ -301,7 +302,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <div class="left">
       <div class="lrow">
         <button class="iconbtn" id="pauseBtn" aria-label="pause">
-          <svg viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" rx="1.5" fill="#1D2738"/><rect x="12" y="3" width="4" height="14" rx="1.5" fill="#1D2738"/></svg>
+          <svg viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" rx="1.5" fill="#1D2738"/><rect x="12" y="3" width="4" height="14" rx="1.5" fill="#1D2738"/></svg><span data-i18n="menu"></span>
         </button>
         <div id="timer">2:30</div>
       </div>
@@ -477,8 +478,10 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <div class="col" style="padding-top:14vh">
       <div class="headline"><div class="rank" data-i18n="paused"></div><div class="sub" id="pGoal"></div></div>
       <button class="tile-btn" id="resumeBtn" data-i18n="resume"></button>
-      <button class="tile-btn ghost" id="pSetBtn" data-i18n="settingsBtn"></button>
+      <button class="tile-btn ghost" id="exitBtn" data-i18n="saveExit"></button>
+      <div class="note" data-i18n="saveExitNote"></div>
       <button class="tile-btn ghost" id="quitBtn" data-i18n="quit"></button>
+      <button class="tile-btn ghost" id="pSetBtn" data-i18n="settingsBtn"></button>
     </div>
   </section>
 

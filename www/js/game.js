@@ -1172,7 +1172,7 @@ function startStage(k){
 function togglePause(){
   const g = G; if (!g || g.mode !== 'play' || g.over) return;
   g.paused = !g.paused;
-  if (g.paused){ $('pGoal').textContent = g.stage ? g.stage.id + ' · ' + goalText(g.stage) : ''; show('pause'); AU.duck('pause'); }
+  if (g.paused){ $('pGoal').textContent = g.stage ? g.stage.id + ' · ' + goalText(g.stage) : ''; $('quitBtn').hidden = !g.stage; show('pause'); AU.duck('pause'); }
   else { show(null); AU.duck('normal'); }
 }
 
@@ -1505,6 +1505,7 @@ $('setDone').onclick = () => { sfx('ui'); closeSettings(); };
 $('pSetBtn').onclick = () => { sfx('ui'); openSettings('pause'); };
 $('pauseBtn').onclick = () => { togglePause(); };
 $('resumeBtn').onclick = () => { sfx('ui'); togglePause(); };
+$('exitBtn').onclick = () => { sfx('ui'); G.over = true; AU.setIntensity(1); save(); goHome(); };
 $('quitBtn').onclick = () => { sfx('ui'); const st = G && G.stage; G.over = true; AU.setIntensity(1); if (st) openMap(); else goHome(); };
 
 let last = performance.now(), fpsN = 0, fpsT = 0, fps = 60;
