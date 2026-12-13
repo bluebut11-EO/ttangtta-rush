@@ -1406,7 +1406,8 @@ function endRound(reason){
   // music + jingle
   AU.setIntensity(0); AU.duck('results');
   const good = stage ? goalOk : (rank === 1 || reason === 'conquer');
-  setTimeout(() => sfx(good ? 'win' : 'lose'), reason === 'dead' ? 200 : 350);
+  const carded = !!window.EndCard;
+  if (!carded) setTimeout(() => sfx(good ? 'win' : 'lose'), reason === 'dead' ? 200 : 350);
 
   // headline
   $('rBadge').textContent = stage ? (goalOk ? t('badgeClear') : t('badgeFail'))
@@ -1478,7 +1479,16 @@ function endRound(reason){
       };
     } else { $('againBtn').textContent = t('retry'); resultNext = () => startStage(kIdx); }
   }
-  resultTOs.push(setTimeout(() => { if (G === g) show('results'); }, reason === 'dead' ? 0 : 250));
+  if (carded){
+    const music = AU.current();
+    resultTOs.push(setTimeout(() => {
+      if (G !== g) return;
+      AU.stopNow();
+      EndCard.show({ img: good ? 'art/end/win.webp' : 'art/end/lose.webp', win: good, cue: good ? 'end_win' : 'end_lose',
+        title: good ? t('ecWin') : t('ecLose'), sub: good ? t('ecWinSub') : t('ecLoseSub'), hint: t('ecTap') })
+        .then(() => { if (G !== g) return; if (music) AU.play(music); AU.duck('results'); show('results'); });
+    }, reason === 'dead' ? 500 : 400));
+  } else resultTOs.push(setTimeout(() => { if (G === g) show('results'); }, reason === 'dead' ? 0 : 250));
 }
 
 /* ---------- wiring ---------- */

@@ -218,7 +218,7 @@ let intensity = 1, accentQ = 0;
 /* 오케스트라 녹음 (js/bgm.js): 파일 이름 -> 반복 길이(초). 스테이지는 남은 30초용 빠른 버전(_hurry)도 있음.
    녹음이 나오는 동안 코드 음악은 박자만 세고(큰 땅 강조음이 화음에 맞도록) 소리는 내지 않는다.
    파일이 아직 없거나 못 받으면 코드 음악이 그대로 나온다. */
-const BGM_FILES = {
+const BGM_FILES = {"end_win": 10.945, "end_lose": 12.251, 
   title: 137.1429, map: 153.6, story: 182.8571,
   field: 129.5238, field_hurry: 28.2353, desert: 127.5, desert_hurry: 27.8261,
   ice: 128.0, ice_hurry: 29.5385, volcano: 118.2609, volcano_hurry: 25.7718,
@@ -363,6 +363,7 @@ A.play = name => {
   if (cur === name && pending === null) return;
   pending = name || '';
 };
+A.stopNow = () => { pending = null; th = null; fileName = null; fileOn = false; if (window.BGM) BGM.stop(.4); };
 A.current = () => pending !== null ? pending : (th ? Object.keys(THEMES).find(k => THEMES[k] === th) : '');
 A.setIntensity = lv => {
   if (lv === intensity) return;
