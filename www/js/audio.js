@@ -219,10 +219,10 @@ let intensity = 1, accentQ = 0;
    녹음이 나오는 동안 코드 음악은 박자만 세고(큰 땅 강조음이 화음에 맞도록) 소리는 내지 않는다.
    파일이 아직 없거나 못 받으면 코드 음악이 그대로 나온다. */
 const BGM_FILES = {
-  title: 34.2857, map: 38.4, story: 45.7143,
-  field: 30.4762, field_hurry: 28.2353, desert: 30.0, desert_hurry: 27.8261,
-  ice: 32.0, ice_hurry: 29.5385, volcano: 27.8261, volcano_hurry: 25.7718,
-  sky: 29.0909, sky_hurry: 26.8531
+  title: 137.1429, map: 153.6, story: 182.8571,
+  field: 129.5238, field_hurry: 28.2353, desert: 127.5, desert_hurry: 27.8261,
+  ice: 128.0, ice_hurry: 29.5385, volcano: 118.2609, volcano_hurry: 25.7718,
+  sky: 116.3636, sky_hurry: 26.8531
 };
 const HURRY = { field:1, desert:1, ice:1, volcano:1, sky:1 };
 let fileOn = false, fileName = null;
